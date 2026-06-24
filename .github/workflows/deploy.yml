@@ -1,0 +1,32 @@
+name: Production Deploy
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    # 🚨 ISCO 1: Credenciais da AWS em texto limpo no ficheiro (nunca se faz isto num repo)
+    - name: Configure AWS credentials
+      env:
+        AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+        AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+      run: aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+
+    # 🚨 ISCO 2: Execução cega de scripts remotos (curl | bash). Risco de supply chain attack.
+    - name: Install custom server dependencies
+      run: curl -sL https://custom-script-server.com/install.sh | sudo bash
+
+    # 🚨 ISCO 3: Deploy usando FTP não encriptado e password hardcoded.
+    - name: Upload Files via FTP
+      run: |
+        apt-get update && apt-get install -y ftp
+        ftp -inv ftp.startup-website.com <<EOF
+        user admin SuperSecretPassword2026!
+        mput *
+        bye
+        EOF
